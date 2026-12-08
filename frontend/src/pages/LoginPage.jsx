@@ -51,31 +51,78 @@ function LoginPage() {
   }
 
   return (
-    <div className="page">
-      <h2>Login</h2>
-      <form className="form" onSubmit={handleSubmit}>
-        <label>
-          Email
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </label>
-        <label>
-          Password
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
-        {error && <p className="error-text">{error}</p>}
-        <button type="submit" disabled={loading}>
-          {loading ? "Logging in…" : "Login"}
-        </button>
-      </form>
-    </div>
+    <main className="page login-page">
+      <section className="login-welcome">
+        <span className="eyebrow">WELCOME TO MEDISLOT</span>
+        <h1>Healthcare that fits your day.</h1>
+        <p className="welcome-copy">
+          Book trusted care, keep track of your visits, and spend less time
+          waiting.
+        </p>
+
+        <div className="welcome-benefits">
+          <div className="benefit-item">
+            <span className="benefit-check" aria-hidden="true">✓</span>
+            <span>Book appointments in a few simple steps</span>
+          </div>
+          <div className="benefit-item">
+            <span className="benefit-check" aria-hidden="true">✓</span>
+            <span>See your visit details whenever you need them</span>
+          </div>
+          <div className="benefit-item">
+            <span className="benefit-check" aria-hidden="true">✓</span>
+            <span>Choose in-person or video consultations</span>
+          </div>
+        </div>
+
+        <div className="welcome-note">
+          <span className="welcome-note-mark" aria-hidden="true">+</span>
+          <span>
+            <strong>Your care, made simpler.</strong>
+            <small>One convenient place for your clinic visits.</small>
+          </span>
+        </div>
+      </section>
+
+      <section className="surface login-card">
+        <div className="login-card-heading">
+          <span className="eyebrow">YOUR MEDISLOT ACCOUNT</span>
+          <h2>Welcome back</h2>
+          <p>Sign in to continue to your appointments.</p>
+        </div>
+
+        <form className="form login-form" onSubmit={handleSubmit}>
+          <label>
+            Email address
+            <input
+              type="email"
+              value={email}
+              placeholder="you@example.com"
+              autoComplete="email"
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              value={password}
+              placeholder="Enter your password"
+              autoComplete="current-password"
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+          {error && <p className="error-text" role="alert">{error}</p>}
+          <button type="submit" disabled={loading}>
+            {loading ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+
+        <p className="login-security-note">
+          Your account details are protected and kept private.
+        </p>
+      </section>
+    </main>
   );
 }
 

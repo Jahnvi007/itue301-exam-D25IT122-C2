@@ -28,27 +28,55 @@ function AppointmentCard({
   return (
     <div className="appointment-card">
       <div className="appointment-card-header">
-        <h3>Appointment #{appointmentNo}</h3>
+        <div>
+          <span className="card-eyebrow">APPOINTMENT</span>
+          <h2>#{appointmentNo}</h2>
+        </div>
         <span
           className="status-pill"
-          style={{ backgroundColor: statusColors[status] }}
+          style={{ backgroundColor: statusColors[status] || "#6b7280" }}
         >
           {status}
         </span>
       </div>
 
-      <p>Doctor: {doctorName}</p>
-      <p>Date: {formatDate(date)}</p>
-      <p>Time: {timeSlot}</p>
-      <p>
-        Visit type: {visitType}{" "}
-        {visitType === "video" && <span className="video-tag">VIDEO</span>}
-      </p>
-      <p>Fee: ₹{fee}</p>
+      <div className="appointment-details">
+        <div className="appointment-detail">
+          <span>Doctor</span>
+          <strong>{doctorName}</strong>
+        </div>
+        <div className="appointment-detail">
+          <span>Date</span>
+          <strong>{formatDate(date)}</strong>
+        </div>
+        <div className="appointment-detail">
+          <span>Time</span>
+          <strong>{timeSlot}</strong>
+        </div>
+        <div className="appointment-detail">
+          <span>Visit type</span>
+          <strong>{visitType}</strong>
+        </div>
+      </div>
 
-      {status === "booked" && (
-        <button onClick={() => onCancel(appointmentNo)}>Cancel</button>
-      )}
+      <div className="appointment-card-footer">
+        <div className="appointment-fee">
+          <span>Consultation fee</span>
+          <strong>₹{fee}</strong>
+        </div>
+        <div className="appointment-actions">
+          {visitType === "video" && <span className="video-tag">VIDEO</span>}
+          {status === "booked" && (
+            <button
+              type="button"
+              onClick={() => onCancel(appointmentNo)}
+              aria-label={`Cancel appointment ${appointmentNo}`}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

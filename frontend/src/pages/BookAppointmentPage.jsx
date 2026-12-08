@@ -108,61 +108,142 @@ function BookAppointmentPage() {
     }
   }
 
-  if (loadingDoctors) return <p className="page">Loading doctors…</p>;
+  if (loadingDoctors) {
+    return (
+      <main className="page page-wide">
+        <div className="loading-state">
+          <span className="loading-spinner" aria-hidden="true" />
+          <p>Loading doctors…</p>
+        </div>
+      </main>
+    );
+  }
 
   return (
-    <div className="page">
-      <h2>Book Appointment</h2>
-      {loadError && <p className="error-text">{loadError}</p>}
+    <main className="page page-wide">
+      <header className="page-heading">
+        <div>
+          <span className="eyebrow">YOUR NEXT STEP TO BETTER HEALTH</span>
+          <h1>Book an appointment</h1>
+          <p>Choose a doctor and a time that works for you.</p>
+        </div>
+        <span className="heading-note">A few simple details, then you’re all set.</span>
+      </header>
 
-      <form className="form" onSubmit={handleSubmit}>
-        <label>
-          Doctor
-          <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
-            <option value="">-- Select doctor --</option>
-            {doctors.map((doctor) => (
-              <option key={doctor._id} value={doctor._id}>
-                {doctor.name} (₹{doctor.consultationFee})
-              </option>
-            ))}
-          </select>
-        </label>
+      {loadError && <p className="error-text page-alert" role="alert">{loadError}</p>}
 
-        <label>
-          Date
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </label>
+      <div className="booking-layout">
+        <form className="form surface booking-form" onSubmit={handleSubmit}>
+          <div className="section-heading">
+            <span className="section-step">01</span>
+            <div>
+              <h2>Appointment details</h2>
+              <p>Tell us who you’d like to see and when.</p>
+            </div>
+          </div>
 
-        <label>
-          Time slot
-          <select value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)}>
-            <option value="">-- Select time --</option>
-            {TIME_SLOTS.map((slot) => (
-              <option key={slot} value={slot}>{slot}</option>
-            ))}
-          </select>
-        </label>
+          <label>
+            Doctor
+            <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
+              <option value="">Choose a doctor</option>
+              {doctors.map((doctor) => (
+                <option key={doctor._id} value={doctor._id}>
+                  {doctor.name} · ₹{doctor.consultationFee}
+                  {doctor.isAvailable === false ? " · Currently unavailable" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <label>
-          Visit type
-          <select value={visitType} onChange={(e) => setVisitType(e.target.value)}>
-            <option value="in-person">In-person</option>
-            <option value="video">Video</option>
-          </select>
-        </label>
+          <div className="booking-fields-row">
+            <label>
+              Date
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+              />
+            </label>
 
-        <p className="fee-text">Payable fee: ₹{payableFee}</p>
+            <label>
+              Time slot
+              <select value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)}>
+                <option value="">Choose a time</option>
+                {TIME_SLOTS.map((slot) => (
+                  <option key={slot} value={slot}>{slot}</option>
+                ))}
+              </select>
+            </label>
+          </div>
 
-        {message && (
-          <p className={messageIsSuccess ? "success-text" : "error-text"}>
-            {message}
-          </p>
-        )}
-        <button type="submit" disabled={submitting}>
-          {submitting ? "Booking…" : "Book Appointment"}
-        </button>
-      </form>
-    </div>
+          <label>
+            Visit type
+            <select value={visitType} onChange={(e) => setVisitType(e.target.value)}>
+              <option value="in-person">In-person visit</option>
+              <option value="video">Video consultation</option>
+            </select>
+          </label>
+
+          {message && (
+            <p
+              className={messageIsSuccess ? "success-text" : "error-text"}
+              role={messageIsSuccess ? "status" : "alert"}
+            >
+              {message}
+            </p>
+          )}
+
+          <button className="primary-button" type="submit" disabled={submitting}>
+            {submitting ? "Booking your visit…" : "Confirm appointment"}
+          </button>
+          <p className="form-footnote">Your details are only used to arrange your visit.</p>
+        </form>
+
+        <aside className="booking-sidebar">
+          <section className="surface booking-summary" aria-live="polite">
+            <div className="summary-heading">
+              <span className="summary-icon" aria-hidden="true">+</span>
+              <div>
+                <span className="eyebrow">AT A GLANCE</span>
+                <h2>Your summary</h2>
+              </div>
+            </div>
+
+            <div className="summary-list">
+              <div>
+                <span>Doctor</span>
+                <strong>{selectedDoctor?.name || "Not selected"}</strong>
+              </div>
+              <div>
+                <span>Date</span>
+                <strong>{date || "Choose a date"}</strong>
+              </div>
+              <div>
+                <span>Time</span>
+                <strong>{timeSlot || "Choose a time"}</strong>
+              </div>
+              <div>
+                <span>Visit type</span>
+                <strong>{visitType === "video" ? "Video consultation" : "In-person visit"}</strong>
+              </div>
+            </div>
+
+            <div className="summary-fee">
+              <span>Payable fee</span>
+              <strong>{selectedDoctor ? `₹${payableFee}` : "—"}</strong>
+            </div>
+            {visitType === "video" && selectedDoctor && (
+              <p className="video-savings">Video visits include a 20% fee reduction.</p>
+            )}
+          </section>
+
+          <div className="booking-reassurance">
+            <span className="reassurance-check" aria-hidden="true">✓</span>
+            <p><strong>Easy to manage</strong><br />View or cancel a booked visit from My Appointments.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
   );
 }
 

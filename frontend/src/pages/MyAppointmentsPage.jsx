@@ -101,63 +101,127 @@ function MyAppointmentsPage() {
       (type === "All" || appointment.visitType === type),
   );
 
+  const activeCount = appointments.filter((appointment) =>
+    ["booked", "checked-in", "in-consultation"].includes(appointment.status),
+  ).length;
+  const completedCount = appointments.filter(
+    (appointment) => appointment.status === "completed",
+  ).length;
+
   if (loading) {
     return (
-      <div className="page">
-        <h2>My Appointments</h2>
-        <p>Loading your appointments…</p>
-      </div>
+      <main className="page page-wide">
+        <header className="page-heading">
+          <div>
+            <span className="eyebrow">YOUR CARE, IN ONE PLACE</span>
+            <h1>My appointments</h1>
+            <p>Review your upcoming and past clinic visits.</p>
+          </div>
+        </header>
+        <div className="surface loading-panel">
+          <span className="loading-spinner" aria-hidden="true" />
+          <p>Loading your appointments…</p>
+        </div>
+      </main>
     );
   }
 
   return (
-    <div className="page">
-      <h2>My Appointments</h2>
-      {error && <p className="error-text">{error}</p>}
+    <main className="page page-wide">
+      <header className="page-heading appointment-heading">
+        <div>
+          <span className="eyebrow">YOUR CARE, IN ONE PLACE</span>
+          <h1>My appointments</h1>
+          <p>Review your upcoming and past clinic visits.</p>
+        </div>
+        <div className="appointment-total">
+          <strong>{appointments.length}</strong>
+          <span>{appointments.length === 1 ? "appointment" : "appointments"}</span>
+        </div>
+      </header>
 
-      <div className="form">
-        <label>
-          Status
-          <select value={status} onChange={(event) => setStatus(event.target.value)}>
-            <option value="All">All</option>
-            <option value="booked">booked</option>
-            <option value="checked-in">checked-in</option>
-            <option value="in-consultation">in-consultation</option>
-            <option value="completed">completed</option>
-            <option value="cancelled">cancelled</option>
-          </select>
-        </label>
+      {error && <p className="error-text page-alert" role="alert">{error}</p>}
 
-        <label>
-          Visit type
-          <select value={type} onChange={(event) => setType(event.target.value)}>
-            <option value="All">All</option>
-            <option value="in-person">in-person</option>
-            <option value="video">video</option>
-          </select>
-        </label>
-      </div>
+      <section className="appointment-stats" aria-label="Appointment overview">
+        <div className="surface stat-card">
+          <span className="stat-dot stat-dot-teal" aria-hidden="true" />
+          <div><strong>{appointments.length}</strong><span>Total visits</span></div>
+        </div>
+        <div className="surface stat-card">
+          <span className="stat-dot stat-dot-blue" aria-hidden="true" />
+          <div><strong>{activeCount}</strong><span>Active visits</span></div>
+        </div>
+        <div className="surface stat-card">
+          <span className="stat-dot stat-dot-green" aria-hidden="true" />
+          <div><strong>{completedCount}</strong><span>Completed</span></div>
+        </div>
+      </section>
+
+      <section className="surface filter-toolbar" aria-label="Filter appointments">
+        <div className="filter-copy">
+          <strong>Find an appointment</strong>
+          <span>Filters update your list instantly.</span>
+        </div>
+        <div className="filter-controls">
+          <label className="filter-field">
+            <span>Status</span>
+            <select
+              className="filter-select"
+              value={status}
+              onChange={(event) => setStatus(event.target.value)}
+            >
+              <option value="All">All statuses</option>
+              <option value="booked">Booked</option>
+              <option value="checked-in">Checked-in</option>
+              <option value="in-consultation">In consultation</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </label>
+          <label className="filter-field">
+            <span>Visit type</span>
+            <select
+              className="filter-select"
+              value={type}
+              onChange={(event) => setType(event.target.value)}
+            >
+              <option value="All">All visit types</option>
+              <option value="in-person">In-person</option>
+              <option value="video">Video</option>
+            </select>
+          </label>
+        </div>
+      </section>
 
       {appointments.length === 0 ? (
-        <p>You have no appointments yet.</p>
+        <section className="surface empty-state">
+          <span className="empty-state-icon" aria-hidden="true">+</span>
+          <h2>No appointments yet</h2>
+          <p>Your booked visits will appear here so they’re easy to find.</p>
+        </section>
       ) : visibleAppointments.length === 0 ? (
-        <p>No appointments match the selected filters.</p>
+        <section className="surface empty-state compact-empty-state">
+          <h2>No matching appointments</h2>
+          <p>Try changing one or both filters to see more visits.</p>
+        </section>
       ) : (
-        visibleAppointments.map((appointment) => (
-          <AppointmentCard
-            key={appointment._id || appointment.appointmentNo}
-            appointmentNo={appointment.appointmentNo}
-            doctorName={appointment.doctorId?.name || appointment.doctorName}
-            date={appointment.date}
-            timeSlot={appointment.timeSlot}
-            visitType={appointment.visitType}
-            status={appointment.status}
-            fee={appointment.fee}
-            onCancel={handleCancel}
-          />
-        ))
+        <div className="appointment-grid">
+          {visibleAppointments.map((appointment) => (
+            <AppointmentCard
+              key={appointment._id || appointment.appointmentNo}
+              appointmentNo={appointment.appointmentNo}
+              doctorName={appointment.doctorId?.name || appointment.doctorName}
+              date={appointment.date}
+              timeSlot={appointment.timeSlot}
+              visitType={appointment.visitType}
+              status={appointment.status}
+              fee={appointment.fee}
+              onCancel={handleCancel}
+            />
+          ))}
+        </div>
       )}
-    </div>
+    </main>
   );
 }
 
