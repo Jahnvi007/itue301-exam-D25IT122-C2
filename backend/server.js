@@ -7,12 +7,13 @@ import { notFound, errorHandler } from "./middleware/errorHandler.js";
 import authRoutes from "./routes/authRoutes.js";
 import doctorRoutes from "./routes/doctorRoutes.js";
 import appointmentRoutes from "./routes/appointmentRoutes.js";
+import "./listeners/reminderListener.js";
 
 const app = express();
 
 // Global middleware (runs for every request, in this order)
 app.use(express.json());
-app.use(cors());
+app.use(cors({ exposedHeaders: ["X-Cache"] }));
 app.use(requestLogger);
 
 app.get("/api/v1/health", (req, res) => {

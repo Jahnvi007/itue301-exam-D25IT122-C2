@@ -1,10 +1,23 @@
 import mongoose from "mongoose";
 import Doctor from "../models/Doctor.js";
+import cache from "../cache.js";
 
-// GET /api/v1/doctors  (public). Caching is added in Task 5
+// GET /api/v1/doctors (public), with results cached briefly between requests.
 export async function getDoctors(req, res) {
+  const cachedDoctors = cache.get("doctors:all");
+  if (cachedDoctors) {
+    res.set("X-Cache", "HIT");
+    return res.status(200).json({
+      success: true,
+      count: cachedDoctors.length,
+      doctors: cachedDoctors,
+    });
+  }
+
   const doctors = await Doctor.find().sort({ name: 1 });
-  res.status(200).json({ success: true, count: doctors.length, doctors });
+  cache.set("doctors:all", doctors);
+  res.set("X-Cache", "MISS");
+  return res.status(200).json({ success: true, count: doctors.length, doctors });
 }
 
 // PATCH /api/v1/doctors/:id  (doctor only): toggles isAvailable
@@ -20,6 +33,7 @@ export async function toggleAvailability(req, res) {
 
   doctor.isAvailable = !doctor.isAvailable;
   await doctor.save();
+  cache.del("doctors:all");
 
   res.status(200).json({ success: true, doctor });
 }

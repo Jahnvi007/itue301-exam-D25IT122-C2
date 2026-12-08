@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Appointment from "../models/Appointment.js";
 import Doctor from "../models/Doctor.js";
+import appointmentEvents from "../events/appointmentEvents.js";
 
 // Each status moves to exactly one next status
 const NEXT_STATUS = {
@@ -15,10 +16,13 @@ function calculateFee(consultationFee, visitType) {
 }
 
 function generateAppointmentNo() {
-  return `APT-${Date.now()}${Math.floor(Math.random() * 90 + 10)}`;
+  const randomDigits = Math.floor(Math.random() * 1000)
+    .toString()
+    .padStart(3, "0");
+  return `MS${Date.now()}${randomDigits}`;
 }
 
-const DOCTOR_FIELDS = "name specialization consultationFee";
+const BOOKING_DOCTOR_FIELDS = "name specialization consultationFee";
 
 // POST /api/v1/appointments  (patient)
 export async function bookAppointment(req, res) {
@@ -26,16 +30,17 @@ export async function bookAppointment(req, res) {
 
   const doctor = await Doctor.findById(doctorId);
   if (!doctor) {
-    return res.status(404).json({ success: false, message: "Doctor not found" });
+    return res.status(400).json({ success: false, message: "Doctor not found" });
   }
   if (!doctor.isAvailable) {
     return res.status(400).json({ success: false, message: "This doctor is not available right now" });
   }
 
   // Duplicate check: same doctor + date + slot that is not cancelled
+  const appointmentDate = new Date(date);
   const slotTaken = await Appointment.findOne({
     doctorId,
-    date: new Date(date),
+    date: appointmentDate,
     timeSlot,
     status: { $ne: "cancelled" },
   });
@@ -47,13 +52,21 @@ export async function bookAppointment(req, res) {
     appointmentNo: generateAppointmentNo(),
     patientId: req.user.id,
     doctorId,
-    date: new Date(date),
+    date: appointmentDate,
     timeSlot,
     visitType,
     fee: calculateFee(doctor.consultationFee, visitType),
   });
 
-  await appointment.populate("doctorId", DOCTOR_FIELDS);
+  await appointment.populate("doctorId", BOOKING_DOCTOR_FIELDS);
+
+  // Emit after saving and populating; the reminder listener runs in the background.
+  appointmentEvents.emit("appointment-booked", {
+    appointmentNo: appointment.appointmentNo,
+    doctorName: appointment.doctorId.name,
+    date: appointment.date.toISOString().slice(0, 10),
+    timeSlot: appointment.timeSlot,
+  });
 
   res.status(201).json({ success: true, appointmentNo: appointment.appointmentNo, appointment });
 }
@@ -61,8 +74,8 @@ export async function bookAppointment(req, res) {
 // GET /api/v1/appointments/my  (patient)
 export async function getMyAppointments(req, res) {
   const appointments = await Appointment.find({ patientId: req.user.id })
-    .populate("doctorId", DOCTOR_FIELDS)
-    .sort({ date: 1, timeSlot: 1 });
+    .populate("doctorId", "name specialization")
+    .sort({ date: -1, timeSlot: 1 });
 
   res.status(200).json({ success: true, count: appointments.length, appointments });
 }
@@ -89,7 +102,7 @@ export async function cancelAppointment(req, res) {
 
   appointment.status = "cancelled";
   await appointment.save();
-  await appointment.populate("doctorId", DOCTOR_FIELDS); // so the card still shows the doctor name
+  await appointment.populate("doctorId", "name specialization"); // so the card still shows the doctor name
 
   res.status(200).json({ success: true, appointment });
 }
@@ -110,9 +123,18 @@ export async function updateStatus(req, res) {
     return res.status(400).json({ success: false, message: `Cannot move an appointment that is ${appointment.status}` });
   }
 
+  const hasRequestedStatus =
+    req.body && Object.prototype.hasOwnProperty.call(req.body, "status");
+  if (hasRequestedStatus && req.body.status !== nextStatus) {
+    return res.status(400).json({
+      success: false,
+      message: "backward or skipped move",
+    });
+  }
+
   appointment.status = nextStatus;
   await appointment.save();
-  await appointment.populate("doctorId", DOCTOR_FIELDS);
+  await appointment.populate("doctorId", "name specialization");
 
   res.status(200).json({ success: true, appointment });
 }

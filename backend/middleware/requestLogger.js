@@ -4,8 +4,9 @@ function requestLogger(req, res, next) {
 
   // "finish" fires when the response has been sent, so status code and time are known
   res.on("finish", () => {
+    const responseTime = Date.now() - start;
     console.log(
-      `${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`
+      `[${req.method}] [${req.path}] [${res.statusCode}] [${responseTime}ms]`
     );
   });
 

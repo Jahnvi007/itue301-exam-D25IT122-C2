@@ -11,7 +11,12 @@ const appointmentSchema = new mongoose.Schema(
       required: true,
       enum: ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30"],
     },
-    visitType: { type: String, required: true, enum: ["in-person", "video"] },
+    visitType: {
+      type: String,
+      required: true,
+      enum: ["in-person", "video"],
+      default: "in-person",
+    },
     fee: { type: Number, required: true, min: 0 },
     status: {
       type: String,
@@ -21,5 +26,9 @@ const appointmentSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// These indexes speed up searches without blocking cancelled slots from reuse.
+appointmentSchema.index({ doctorId: 1, date: 1, timeSlot: 1 });
+appointmentSchema.index({ patientId: 1, date: -1 });
 
 export default mongoose.model("Appointment", appointmentSchema);

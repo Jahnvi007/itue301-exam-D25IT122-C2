@@ -5,6 +5,7 @@ export function notFound(req, res) {
 
 // Global error handler: must be registered LAST. No stack traces in responses.
 export function errorHandler(err, req, res, next) {
+  // Keep the full error in server logs, never in the HTTP response.
   console.error(err);
 
   if (res.headersSent) {
@@ -13,20 +14,32 @@ export function errorHandler(err, req, res, next) {
 
   let status = 500;
   let message = "Internal server error";
+  let errors;
 
   if (err.name === "ValidationError") {
     status = 400;
-    message =
-      Object.values(err.errors || {})
-        .map((error) => error.message)
-        .join(", ") || "Validation failed";
+    message = "Validation failed";
+    errors = Object.values(err.errors || {}).map((error) => error.message);
   } else if (err.name === "CastError") {
     status = 400;
     message = "Invalid id";
   } else if (err.code === 11000) {
     status = 409;
-    message = "Duplicate value: that record already exists";
+    const duplicateField =
+      Object.keys(err.keyValue || {})[0] ||
+      Object.keys(err.keyPattern || {})[0];
+    if (duplicateField === "email") {
+      message = "Email is already registered";
+    } else if (duplicateField) {
+      message = `${duplicateField} is already in use`;
+    } else {
+      message = "A record with this value already exists";
+    }
   }
 
-  return res.status(status).json({ success: false, message });
+  const response = { success: false, message };
+  if (errors) {
+    response.errors = errors;
+  }
+  return res.status(status).json(response);
 }
