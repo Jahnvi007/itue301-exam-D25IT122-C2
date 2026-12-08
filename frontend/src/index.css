@@ -4,3 +4,61 @@ body {
   background: #f5f7fa;
   color: #1f2937;
 }
+.page {
+  max-width: 520px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.form input,
+.form select {
+  padding: 8px;
+  border: 1px solid #9ca3af;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.form button {
+  background: #1d4ed8;
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.form button:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.error-text {
+  color: #dc2626;
+}
+
+.success-text {
+  color: #16a34a;
+}
+
+.fee-text {
+  font-size: 1.1rem;
+  font-weight: bold;
+}
