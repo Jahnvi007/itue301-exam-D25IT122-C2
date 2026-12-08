@@ -13,7 +13,7 @@ function ProtectedRoute({ children, allowedRole }) {
 
   // Logged in, but the wrong role for this route
   if (allowedRole && role !== allowedRole) {
-    return <Navigate to="/book" replace />;
+    return <Navigate to="/my-appointments" replace />;
   }
 
   return children;

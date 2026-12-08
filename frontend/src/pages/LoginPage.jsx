@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { API_URL } from "../config";
 
 function LoginPage() {
   const [email, setEmail] = useState("");
@@ -27,7 +28,7 @@ function LoginPage() {
 
     setLoading(true);
     try {
-      const response = await fetch("/api/v1/auth/login", {
+      const response = await fetch(`${API_URL}/api/v1/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),

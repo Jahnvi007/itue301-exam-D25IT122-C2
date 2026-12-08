@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { API_URL } from "../config";
 
 const TIME_SLOTS = [
   "09:00", "09:30", "10:00", "10:30",
@@ -18,15 +21,20 @@ function BookAppointmentPage() {
   const [visitType, setVisitType] = useState("in-person");
 
   const [message, setMessage] = useState("");
+  const [messageIsSuccess, setMessageIsSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function loadDoctors() {
       try {
-        const response = await fetch("/api/v1/doctors");
+        const response = await fetch(`${API_URL}/api/v1/doctors`);
         if (!response.ok) throw new Error("Request failed");
         const data = await response.json();
         const list = Array.isArray(data) ? data : data.doctors || data.data || [];
-        setDoctors(list);
+        setDoctors(Array.isArray(list) ? list : []);
       } catch {
         setLoadError("Could not load doctors. Please try again later.");
       } finally {
@@ -46,14 +54,58 @@ function BookAppointmentPage() {
         : selectedDoctor.consultationFee;
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     if (!doctorId || !date || !timeSlot) {
       setMessage("Please select a doctor, date and time slot.");
+      setMessageIsSuccess(false);
       return;
     }
-    // The booking API call is added in a later task
-    setMessage("Booking API will be connected in a later task.");
+
+    setMessage("");
+    setSubmitting(true);
+
+    try {
+      const response = await fetch(`${API_URL}/api/v1/appointments`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ doctorId, date, timeSlot, visitType }),
+      });
+
+      if (response.status === 401) {
+        logout();
+        navigate("/");
+        return;
+      }
+
+      const data = await response.json();
+      if (!response.ok) {
+        setMessage(data.message || "Unable to book the appointment. Please try again.");
+        setMessageIsSuccess(false);
+        return;
+      }
+
+      const appointmentNo =
+        data.appointmentNo || data.appointment?.appointmentNo;
+      if (!appointmentNo) {
+        setMessage("The server did not return an appointment number.");
+        setMessageIsSuccess(false);
+        return;
+      }
+
+      setMessage(
+        `Appointment booked! Your appointment number is ${appointmentNo}`,
+      );
+      setMessageIsSuccess(true);
+    } catch {
+      setMessage("Cannot reach the server. Is the backend running?");
+      setMessageIsSuccess(false);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (loadingDoctors) return <p className="page">Loading doctors…</p>;
@@ -101,8 +153,14 @@ function BookAppointmentPage() {
 
         <p className="fee-text">Payable fee: ₹{payableFee}</p>
 
-        {message && <p className="error-text">{message}</p>}
-        <button type="submit">Book Appointment</button>
+        {message && (
+          <p className={messageIsSuccess ? "success-text" : "error-text"}>
+            {message}
+          </p>
+        )}
+        <button type="submit" disabled={submitting}>
+          {submitting ? "Booking…" : "Book Appointment"}
+        </button>
       </form>
     </div>
   );
